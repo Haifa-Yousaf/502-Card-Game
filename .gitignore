@@ -1,0 +1,13 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+
+# env and secrets
+.env
+
+# OS files
+.DS_Store
+*.pem
