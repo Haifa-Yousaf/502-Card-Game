@@ -5,7 +5,7 @@ supplied with the assignment, defines the special cards and the scoring idea. Wh
 silent (deck size, hand size, how penalties are answered, exact point values) the gaps were filled
 from a public Expo/React Native adaptation of the same SuitSaga game
 (github.com/muhammadammar123/suit-sprint-502), which lists the rules and point values it implements.
-Items marked **[ASSUMED]** are not stated in either source – confirm them against your course material.
+Items marked **[ASSUMED]** are not stated in either source.
 
 ## Goal
 502 is a *penalty-point* game. Points are bad. Each round, cards left in your hand are added to your
@@ -15,7 +15,7 @@ The last player not eliminated wins the match.
 ## Setup (every round)
 - Standard 52-card deck, no jokers. 7 cards each. One neutral opening card is turned up
   (a 2, 8, Jack, Ace or 7♥ is never used as the opening card **[ASSUMED]**).
-- Round 1 is started by Hamna. Later rounds are started by the previous round's winner.
+- Round 1 is started by you. Later rounds are started by the previous round's winner.
 
 ## A normal turn
 Play one card that matches the top card by **suit** (the active suit) or **rank**, **or** draw one card
@@ -54,5 +54,5 @@ with another Ace as your last card carries no forced draw **[ASSUMED]**.
 1. Both players add the value of the cards left in hand to their score (the player who went out adds 0;
    a 7♥ winner adds whatever they still hold).
 2. Any player with 502+ is eliminated, except the round winner.
-3. If only one player is left, they win the match (Hamna wins when Bot 1 is eliminated and vice versa).
+3. If only one player is left, they win the match (you wins when Bot is eliminated and vice versa).
    Otherwise a new round starts.
