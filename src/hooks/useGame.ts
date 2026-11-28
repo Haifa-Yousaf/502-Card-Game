@@ -5,17 +5,21 @@ import { Action, ActionResult, GameEvent, GameState, Suit, applyAction, createGa
 
 export const HUMAN = 0;
 export const BOT = 1;
-export const HUMAN_NAME = 'Hamna';
-export const BOT_NAME = 'Bot 1';
+export const BOT_NAME = 'Bot';
 
 const BOT_THINK_MS = 1000;
 
 /**
- * Owns the game state. The human and Bot 1 both go through the same engine function (`applyAction`),
+ * Owns the game state. The human and Bot both go through the same engine function (`applyAction`),
  * so the UI can never make a move the AI couldn't, and vice versa.
  */
-export function useGame(onEvents: (events: GameEvent[], by: number) => void, resume?: GameState) {
-  const [state, setState] = useState<GameState>(() => resume ?? createGame([HUMAN_NAME, BOT_NAME]));
+export function useGame(humanName: string, onEvents: (events: GameEvent[], by: number) => void, resume?: GameState, paused = false) {
+  const [state, setState] = useState<GameState>(() => {
+    if (!resume) return createGame([humanName, BOT_NAME]);
+    // A save may predate a rename (or the old "Bot" label), so refresh the names it displays.
+    const players = resume.players.map((p, i) => ({ ...p, name: i === HUMAN ? humanName : BOT_NAME }));
+    return { ...resume, players, message: resume.message.split('Bot').join(BOT_NAME) };
+  });
   const stateRef = useRef(state);
   const onEventsRef = useRef(onEvents);
   onEventsRef.current = onEvents;
@@ -39,16 +43,16 @@ export function useGame(onEvents: (events: GameEvent[], by: number) => void, res
     else void saveGame(state);
   }, [state]);
 
-  // Bot 1 plays automatically whenever it is its turn.
+  // Bot plays automatically whenever it is its turn.
   useEffect(() => {
-    if (state.phase !== 'playing' || state.current !== BOT) return;
+    if (paused || state.phase !== 'playing' || state.current !== BOT) return;
     const timer = setTimeout(() => {
       const s = stateRef.current;
       if (s.phase !== 'playing' || s.current !== BOT) return;
       dispatch(chooseAction(s, BOT), BOT);
     }, BOT_THINK_MS);
     return () => clearTimeout(timer);
-  }, [state, dispatch]);
+  }, [state, dispatch, paused]);
 
   const play = useCallback((cardId: string, suit?: Suit) => dispatch({ type: 'play', cardId, suit }, HUMAN), [dispatch]);
   const draw = useCallback(() => dispatch({ type: 'draw' }, HUMAN), [dispatch]);

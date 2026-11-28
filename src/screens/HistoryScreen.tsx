@@ -4,6 +4,7 @@ import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { AppButton } from '../components/AppButton';
 import { usePreferences } from '../context/PreferencesContext';
+import { usePlayerName } from '../context/ProfileContext';
 import { GameRecord, fetchGameHistory, friendlyError } from '../services/historyService';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -19,6 +20,7 @@ type Status = 'loading' | 'ready' | 'error';
 
 export default function HistoryScreen() {
   const { colors } = usePreferences();
+  const playerName = usePlayerName();
   const [games, setGames] = useState<GameRecord[]>([]);
   const [status, setStatus] = useState<Status>('loading');
   const [error, setError] = useState('');
@@ -28,7 +30,8 @@ export default function HistoryScreen() {
     if (mode === 'initial') setStatus('loading');
     else setRefreshing(true);
     try {
-      setGames(await fetchGameHistory());
+      // Only this player's games (matched by name, so no extra Firestore index is needed).
+      setGames((await fetchGameHistory()).filter((g) => g.username === playerName));
       setError('');
       setStatus('ready');
     } catch (e) {
@@ -37,7 +40,7 @@ export default function HistoryScreen() {
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [playerName]);
 
   // Reload every time the screen is shown, so a game that just finished appears straight away.
   useFocusEffect(
@@ -99,7 +102,7 @@ export default function HistoryScreen() {
               </View>
               <Text style={[styles.vs, { color: colors.textMuted }]}>vs</Text>
               <View style={styles.scoreBox}>
-                <Text style={[styles.scoreName, { color: colors.textMuted }]}>Bot 1</Text>
+                <Text style={[styles.scoreName, { color: colors.textMuted }]}>Bot</Text>
                 <Text style={[styles.scoreValue, { color: colors.text }]}>{item.aiScore}</Text>
               </View>
             </View>

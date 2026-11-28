@@ -3,7 +3,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AppButton } from '../components/AppButton';
 import { usePreferences } from '../context/PreferencesContext';
-import { BOT_NAME, HUMAN_NAME } from '../hooks/useGame';
+import { usePlayerName } from '../context/ProfileContext';
+import { BOT_NAME } from '../hooks/useGame';
 import { ScreenProps } from '../navigation/types';
 import { friendlyError, newGameId, saveGameResult } from '../services/historyService';
 import { playSound } from '../services/sound';
@@ -12,6 +13,7 @@ type SaveStatus = 'saving' | 'saved' | 'error';
 
 export default function ResultsScreen({ navigation, route }: ScreenProps<'Results'>) {
   const { colors } = usePreferences();
+  const HUMAN_NAME = usePlayerName();
   const { playerScore, aiScore, won, rounds } = route.params;
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saving');
   const [saveError, setSaveError] = useState('');

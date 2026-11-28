@@ -6,16 +6,18 @@ interface Props {
   name: string;
   score: number;
   cardCount: number;
+  /** When given, shown as a HAND chip (points the cards in hand would add) instead of the card count. */
+  handPoints?: number;
   isTurn: boolean;
   isBot?: boolean;
 }
 
 /** Pill-shaped player badge: initial avatar, name, and score / card chips. */
-export function PlayerBar({ name, score, cardCount, isTurn, isBot }: Props) {
+export function PlayerBar({ name, score, cardCount, handPoints, isTurn, isBot }: Props) {
   return (
     <View
       style={[styles.bar, isTurn && styles.turn]}
-      accessibilityLabel={`${name}, score ${score}, ${cardCount} cards${isTurn ? ', turn' : ''}`}
+      accessibilityLabel={`${name}, score ${score}, ${handPoints !== undefined ? `hand ${handPoints} points` : `${cardCount} cards`}${isTurn ? ', turn' : ''}`}
     >
       <View style={[styles.avatar, { backgroundColor: isBot ? '#C9B8FF' : cardColors.selected }]}>
         <Text style={styles.initial}>{isBot ? 'B' : name.charAt(0)}</Text>
@@ -31,8 +33,8 @@ export function PlayerBar({ name, score, cardCount, isTurn, isBot }: Props) {
         <Text style={styles.chipValue}>{score}</Text>
       </View>
       <View style={styles.chip}>
-        <Text style={styles.chipLabel}>CARDS</Text>
-        <Text style={styles.chipValue}>{cardCount}</Text>
+        <Text style={styles.chipLabel}>{handPoints !== undefined ? 'HAND' : 'CARDS'}</Text>
+        <Text style={styles.chipValue}>{handPoints !== undefined ? `+${handPoints}` : cardCount}</Text>
       </View>
     </View>
   );

@@ -5,13 +5,14 @@ import { AppButton } from '../components/AppButton';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { TableIllustration } from '../components/TableIllustration';
 import { usePreferences } from '../context/PreferencesContext';
-import { HUMAN_NAME } from '../hooks/useGame';
+import { usePlayerName } from '../context/ProfileContext';
 import type { GameState } from '../engine';
 import { ScreenProps } from '../navigation/types';
 import { clearSavedGame, loadSavedGame } from '../services/savedGame';
 
 export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const { colors } = usePreferences();
+  const HUMAN_NAME = usePlayerName();
   const [saved, setSaved] = useState<GameState | null>(null);
   const [confirmNew, setConfirmNew] = useState(false);
 
@@ -62,6 +63,7 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
         onPress={() => (saved ? setConfirmNew(true) : navigation.navigate('Game'))}
         style={styles.start}
       />
+      <AppButton title="How to Play" variant="secondary" icon="help-circle" onPress={() => navigation.navigate('Rules')} style={styles.start} />
       <AppButton title="Previous Scores / Game History" variant="secondary" icon="time" onPress={() => navigation.navigate('History')} />
 
       <ConfirmDialog

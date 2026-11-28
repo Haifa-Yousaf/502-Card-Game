@@ -13,7 +13,7 @@ import {
 } from '../engine';
 
 /**
- * Bot 1 – a heuristic player. It only ever returns actions from `legalActions`, so it follows exactly the
+ * Bot – a heuristic player. It only ever returns actions from `legalActions`, so it follows exactly the
  * same rules as the human. Strategy (from the 502 strategy guide):
  *  - shed expensive cards, especially when its score is high;
  *  - keep one 2 as a defence and an Ace as a defence against A♠, unless that defence can no longer be needed;
@@ -120,7 +120,7 @@ function scorePlay(state: GameState, me: number, card: Card): number {
   return score;
 }
 
-/** Picks Bot 1's next action for the given game state. */
+/** Picks Bot's next action for the given game state. */
 export function chooseAction(state: GameState, me: number): Action {
   const actions = legalActions(state, me);
   const plays = actions.filter((a): a is Extract<Action, { type: 'play' }> => a.type === 'play');

@@ -7,11 +7,14 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { IconButton } from './src/components/IconButton';
 import { PreferencesProvider, usePreferences } from './src/context/PreferencesContext';
+import { ProfileProvider, useProfile } from './src/context/ProfileContext';
 import { RootStackParamList } from './src/navigation/types';
 import GameScreen from './src/screens/GameScreen';
 import HistoryScreen from './src/screens/HistoryScreen';
+import LoginScreen from './src/screens/LoginScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import RulesScreen from './src/screens/RulesScreen';
 import ResultsScreen from './src/screens/ResultsScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -40,9 +43,10 @@ function HomeHeaderRight() {
 }
 
 function Root() {
-  const { ready, isDark, colors } = usePreferences();
+  const { ready: prefsReady, isDark, colors } = usePreferences();
+  const { ready: profileReady, profile } = useProfile();
 
-  if (!ready) {
+  if (!prefsReady || !profileReady) {
     return (
       <View style={[styles.splash, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -67,12 +71,17 @@ function Root() {
     <NavigationContainer theme={navTheme}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack.Navigator screenOptions={{ headerTitleStyle: { fontWeight: '800' } }}>
+        {!profile ? (
+          <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+        ) : (
+          <>
         <Stack.Screen
           name="Home"
           component={HomeScreen}
           options={{ title: '502', headerRight: () => <HomeHeaderRight />, headerTitleAlign: 'left' }}
         />
         <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile' }} />
+        <Stack.Screen name="Rules" component={RulesScreen} options={{ title: 'How to Play' }} />
         <Stack.Screen name="History" component={HistoryScreen} options={{ title: 'Game History' }} />
         <Stack.Screen name="Game" component={GameScreen} options={{ headerShown: false, gestureEnabled: true, animation: 'fade' }} />
         <Stack.Screen
@@ -80,6 +89,8 @@ function Root() {
           component={ResultsScreen}
           options={{ headerShown: false, gestureEnabled: false, animation: 'fade' }}
         />
+          </>
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -89,7 +100,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <PreferencesProvider>
-        <Root />
+        <ProfileProvider>
+          <Root />
+        </ProfileProvider>
       </PreferencesProvider>
     </SafeAreaProvider>
   );

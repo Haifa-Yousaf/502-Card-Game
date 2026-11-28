@@ -67,7 +67,7 @@ export async function fetchGameHistory(max = 200): Promise<GameRecord[]> {
     const ts = data.completedAt;
     return {
       id: d.id,
-      username: String(data.username ?? 'Hamna'),
+      username: String(data.username ?? 'Player'),
       playerScore: Number(data.playerScore ?? 0),
       aiScore: Number(data.aiScore ?? 0),
       result: data.result === 'Won' ? 'Won' : 'Lost',

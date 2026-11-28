@@ -8,6 +8,7 @@ import { AppButton } from '../components/AppButton';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { IconButton } from '../components/IconButton';
 import { OpponentHand } from '../components/OpponentHand';
+import { RulesContent } from '../components/RulesContent';
 import { PlayerBar } from '../components/PlayerBar';
 import { PlayingCard } from '../components/PlayingCard';
 import { SuitPicker } from '../components/SuitPicker';
@@ -22,10 +23,12 @@ import {
   Suit,
   canPlayCard,
   drawActionLabel,
+  handValue,
   explainIllegal,
   topCard,
 } from '../engine';
-import { BOT, BOT_NAME, HUMAN, HUMAN_NAME, useGame } from '../hooks/useGame';
+import { useProfile } from '../context/ProfileContext';
+import { BOT, BOT_NAME, HUMAN, useGame } from '../hooks/useGame';
 import { ScreenProps } from '../navigation/types';
 import { playSound } from '../services/sound';
 import { cardColors, felt } from '../theme/theme';
@@ -35,12 +38,14 @@ const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n
 export default function GameScreen({ navigation, route }: ScreenProps<'Game'>) {
   const { colors, isDark, soundEnabled, toggleSound } = usePreferences();
   const { width } = useWindowDimensions();
+  const HUMAN_NAME = useProfile().profile?.name ?? 'Player';
 
   const handleEvents = useCallback((events: GameEvent[]) => {
     if (events.includes('penalty') || events.includes('draw')) playSound('draw');
     else if (events.includes('play')) playSound('place');
   }, []);
-  const game = useGame(handleEvents, route.params?.resume);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const game = useGame(HUMAN_NAME, handleEvents, route.params?.resume, rulesOpen);
   const { state } = game;
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -173,12 +178,15 @@ export default function GameScreen({ navigation, route }: ScreenProps<'Game'>) {
           <Text style={styles.roundText}>Round {state.round}</Text>
           <Text style={styles.roundSub}>Out at {TARGET_SCORE}</Text>
         </View>
+        <View style={styles.topIcons}>
+        <IconButton name="help-circle" label="Show rules" color="#FFFFFF" onPress={() => setRulesOpen(true)} />
         <IconButton
           name={soundEnabled ? 'volume-high' : 'volume-mute'}
           label={soundEnabled ? 'Mute sound' : 'Unmute sound'}
           color="#FFFFFF"
           onPress={toggleSound}
         />
+        </View>
       </View>
 
       {/* opponent */}
@@ -211,7 +219,7 @@ export default function GameScreen({ navigation, route }: ScreenProps<'Game'>) {
       </View>
 
       {/* human */}
-      <PlayerBar name={HUMAN_NAME} score={human.score} cardCount={human.hand.length} isTurn={isHumanTurn} />
+      <PlayerBar name={HUMAN_NAME} score={human.score} cardCount={human.hand.length} handPoints={handValue(human.hand)} isTurn={isHumanTurn} />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -253,6 +261,18 @@ export default function GameScreen({ navigation, route }: ScreenProps<'Game'>) {
           if (id) playCard(id, suit);
         }}
       />
+
+      <Modal visible={rulesOpen} transparent animationType="fade" onRequestClose={() => setRulesOpen(false)}>
+        <View style={[styles.backdrop, { backgroundColor: colors.overlay }]}>
+          <View style={[styles.rulesBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.summaryTitle, { color: colors.text }]}>How to Play</Text>
+            <ScrollView style={styles.rulesScroll} contentContainerStyle={{ paddingBottom: 8 }}>
+              <RulesContent />
+            </ScrollView>
+            <AppButton title="Back to game" icon="arrow-back" onPress={() => setRulesOpen(false)} style={styles.summaryBtn} />
+          </View>
+        </View>
+      </Modal>
 
       <ConfirmDialog
         visible={exitOpen}
@@ -311,6 +331,9 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingBottom: 6 },
   exit: { paddingVertical: 8, paddingHorizontal: 12 },
+  topIcons: { flexDirection: 'row', alignItems: 'center' },
+  rulesBox: { width: '100%', maxWidth: 420, maxHeight: '88%', borderRadius: 20, borderWidth: 1, padding: 20 },
+  rulesScroll: { flexGrow: 0 },
   roundBox: { alignItems: 'center' },
   roundText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
   roundSub: { color: felt.textSoft, fontSize: 11 },

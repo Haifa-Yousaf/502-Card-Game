@@ -32,14 +32,14 @@ function setup(opts: {
   scores?: [number, number];
   stock?: Card[];
 }): GameState {
-  const base = createGame(['Hamna', 'Bot 1'], seededRng(1));
+  const base = createGame(['Hamna', 'Bot'], seededRng(1));
   const used = new Set([...opts.hands[0], ...opts.hands[1], opts.top].map((x) => x.id));
   const rest = createDeck().filter((x) => !used.has(x.id));
   return {
     ...base,
     players: [
       { name: 'Hamna', hand: opts.hands[0], score: opts.scores?.[0] ?? 0, eliminated: false },
-      { name: 'Bot 1', hand: opts.hands[1], score: opts.scores?.[1] ?? 0, eliminated: false },
+      { name: 'Bot', hand: opts.hands[1], score: opts.scores?.[1] ?? 0, eliminated: false },
     ],
     stock: opts.stock ?? rest,
     discard: [opts.top],
@@ -80,7 +80,7 @@ describe('cards and scoring', () => {
 describe('setup', () => {
   it('deals 7 cards each, a neutral opening card and conserves 52 cards', () => {
     for (let seed = 1; seed < 200; seed++) {
-      const s = createGame(['Hamna', 'Bot 1'], seededRng(seed));
+      const s = createGame(['Hamna', 'Bot'], seededRng(seed));
       assert.equal(s.players[0].hand.length, 7);
       assert.equal(s.players[1].hand.length, 7);
       assert.equal(total(s), 52);
@@ -300,11 +300,11 @@ describe('rounds, going out and scoring', () => {
   });
 });
 
-describe('Bot 1', () => {
+describe('Bot', () => {
   it('only returns legal actions', () => {
     for (let seed = 1; seed <= 100; seed++) {
       const rng = seededRng(seed);
-      let s = createGame(['Hamna', 'Bot 1'], rng);
+      let s = createGame(['Hamna', 'Bot'], rng);
       for (let t = 0; t < 400 && s.phase === 'playing'; t++) {
         const a = chooseAction(s, s.current);
         const legal = legalActions(s, s.current);
@@ -361,7 +361,7 @@ describe('full simulated games', () => {
     let humanWins = 0;
     for (let seed = 1; seed <= 300; seed++) {
       const rng = seededRng(seed * 7919);
-      let s = createGame(['Hamna', 'Bot 1'], rng);
+      let s = createGame(['Hamna', 'Bot'], rng);
       let steps = 0;
       while (s.phase !== 'gameOver') {
         if (s.phase === 'roundOver') {

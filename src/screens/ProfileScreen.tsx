@@ -1,38 +1,64 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AppButton } from '../components/AppButton';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ProfileForm } from '../components/ProfileForm';
 import { usePreferences } from '../context/PreferencesContext';
-import { HUMAN_NAME } from '../hooks/useGame';
+import { useProfile } from '../context/ProfileContext';
 import { ScreenProps } from '../navigation/types';
+import { Profile } from '../services/profile';
 
 export default function ProfileScreen({ navigation }: ScreenProps<'Profile'>) {
   const { colors } = usePreferences();
+  const { profile, updateProfile, logout } = useProfile();
+  const [saved, setSaved] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
+
+  const onSave = async (p: Profile) => {
+    await updateProfile(p);
+    setSaved(true);
+  };
+
+  const shownName = profile?.name ?? '';
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
-        <Text style={[styles.initial, { color: colors.primaryText }]}>{HUMAN_NAME.charAt(0)}</Text>
-      </View>
-      <Text style={[styles.name, { color: colors.text }]}>{HUMAN_NAME}</Text>
-      <Text style={[styles.role, { color: colors.textMuted }]}>502 Card Game player</Text>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
+          <Text style={[styles.initial, { color: colors.primaryText }]}>{shownName.charAt(0).toUpperCase()}</Text>
+        </View>
+        <Text style={[styles.name, { color: colors.text }]}>{shownName}</Text>
+        <Text style={[styles.role, { color: colors.textMuted }]}>502 Card Game player</Text>
 
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text style={[styles.label, { color: colors.textMuted }]}>Username</Text>
-        <Text style={[styles.value, { color: colors.text }]}>{HUMAN_NAME}</Text>
-      </View>
+        {/* keyed on the name so the form refreshes with what was saved */}
+        <ProfileForm key={shownName} initial={profile} submitLabel="Save changes" submitIcon="checkmark" onSubmit={onSave} />
+        {saved ? <Text style={[styles.saved, { color: colors.win }]}>Profile saved.</Text> : null}
 
-      <AppButton title="Previous Scores / Game History" icon="time" onPress={() => navigation.navigate('History')} style={styles.button} />
-    </View>
+        <AppButton title="Previous Scores / Game History" variant="secondary" icon="time" onPress={() => navigation.navigate('History')} style={styles.button} />
+        <AppButton title="Log out" variant="danger" icon="log-out" onPress={() => setLogoutOpen(true)} style={styles.button} />
+      </ScrollView>
+
+      <ConfirmDialog
+        visible={logoutOpen}
+        title="Log out?"
+        message="Any game in progress will be discarded. Your past results stay in the game history."
+        confirmLabel="Log out"
+        destructive
+        onConfirm={() => {
+          setLogoutOpen(false);
+          void logout();
+        }}
+        onCancel={() => setLogoutOpen(false)}
+      />
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, alignItems: 'stretch' },
-  avatar: { alignSelf: 'center', width: 104, height: 104, borderRadius: 52, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
+  container: { padding: 24, paddingBottom: 40 },
+  avatar: { alignSelf: 'center', width: 104, height: 104, borderRadius: 52, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   initial: { fontSize: 48, fontWeight: '900' },
   name: { fontSize: 28, fontWeight: '800', textAlign: 'center', marginTop: 16 },
-  role: { fontSize: 15, textAlign: 'center', marginTop: 4, marginBottom: 28 },
-  card: { borderWidth: 1, borderRadius: 16, padding: 16 },
-  label: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
-  value: { fontSize: 18, fontWeight: '700', marginTop: 4 },
-  button: { marginTop: 24 },
+  role: { fontSize: 15, textAlign: 'center', marginTop: 4, marginBottom: 8 },
+  saved: { textAlign: 'center', fontWeight: '700', marginTop: 10 },
+  button: { marginTop: 16 },
 });
