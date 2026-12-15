@@ -49,3 +49,7 @@ src/context/                PreferencesContext (theme + sound, persisted)
 src/components/             PlayingCard, CardBack, PlayerBar, TableCenter, dialogs, buttons…
 src/screens/                Home, Profile, Game, History, Results
 ```
+
+--------------Team Members------------
+Haifa Yousaf 23i-3072
+Amna Shahzad 23i-3073
