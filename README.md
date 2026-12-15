@@ -50,6 +50,9 @@ src/components/             PlayingCard, CardBack, PlayerBar, TableCenter, dialo
 src/screens/                Home, Profile, Game, History, Results
 ```
 
---------------Team Members------------  
+## Team Members
+
+Haifa Yousaf 23i-3072  
+Amna Shahzad 23i-3073 
 Haifa Yousaf 23i-3072  
 Amna Shahzad 23i-3073
